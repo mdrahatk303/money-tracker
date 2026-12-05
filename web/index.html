@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Money">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Money</title>
+</head>
+<body>
+  <main id="app">
+    <!-- Overview -->
+    <section id="view-overview" class="view active" aria-labelledby="h-overview">
+      <header class="topbar">
+        <button class="icon-btn" id="prev-month" aria-label="Previous month">&#8249;</button>
+        <h1 id="h-overview"><span id="month-label">Month</span></h1>
+        <button class="icon-btn" id="next-month" aria-label="Next month">&#8250;</button>
+      </header>
+      <div id="status" class="status" role="status" hidden></div>
+
+      <div class="hero card">
+        <div class="hero-label">Saved this month</div>
+        <div class="hero-value" id="saved-value">—</div>
+        <div class="hero-sub" id="saved-rate"></div>
+      </div>
+
+      <div class="tiles">
+        <div class="card tile">
+          <div class="tile-label">Money in</div>
+          <div class="tile-value income" id="in-value">—</div>
+        </div>
+        <div class="card tile">
+          <div class="tile-label">Money out</div>
+          <div class="tile-value" id="out-value">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Where it went</h2>
+          <button class="link-btn" id="toggle-cat-table">Table</button>
+        </div>
+        <div id="cat-chart" class="cat-chart"></div>
+        <table id="cat-table" class="cat-table" hidden>
+          <thead><tr><th>Category</th><th>Amount</th><th>Share</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Recent</h2>
+          <button class="link-btn" data-go="transactions">See all</button>
+        </div>
+        <ul id="recent-list" class="tx-list"></ul>
+      </div>
+    </section>
+
+    <!-- Transactions -->
+    <section id="view-transactions" class="view" aria-labelledby="h-tx">
+      <header class="topbar"><h1 id="h-tx">Transactions</h1></header>
+      <div class="filters">
+        <input type="search" id="search" placeholder="Search merchant, note, category" aria-label="Search">
+        <select id="filter-cat" aria-label="Filter by category"><option value="">All categories</option></select>
+      </div>
+      <div id="tx-groups"></div>
+    </section>
+
+    <!-- Add -->
+    <section id="view-add" class="view" aria-labelledby="h-add">
+      <header class="topbar"><h1 id="h-add">Add</h1></header>
+      <form id="add-form" class="card form">
+        <div class="seg" role="radiogroup" aria-label="Type">
+          <label><input type="radio" name="type" value="debit" checked><span>Spent</span></label>
+          <label><input type="radio" name="type" value="credit"><span>Received</span></label>
+        </div>
+        <label class="field"><span>Amount</span>
+          <input name="amount" inputmode="decimal" required placeholder="0.00" autocomplete="off"></label>
+        <label class="field"><span>Where / who</span>
+          <input name="merchant" placeholder="e.g. Tea stall" autocomplete="off"></label>
+        <label class="field"><span>Category</span>
+          <select name="category" id="add-category"></select></label>
+        <label class="field"><span>Date</span>
+          <input name="date" type="date" required></label>
+        <label class="field"><span>Note</span>
+          <input name="note" placeholder="Optional" autocomplete="off"></label>
+        <button class="primary" type="submit">Save</button>
+      </form>
+    </section>
+
+    <!-- Settings -->
+    <section id="view-settings" class="view" aria-labelledby="h-settings">
+      <header class="topbar"><h1 id="h-settings">Settings</h1></header>
+      <form id="settings-form" class="card form">
+        <p class="muted">Paste the Web app URL and token from your Google Apps Script setup.</p>
+        <label class="field"><span>Web app URL</span>
+          <input name="url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label>
+        <label class="field"><span>Token</span>
+          <input name="token" type="password" autocomplete="off"></label>
+        <button class="primary" type="submit">Save &amp; test connection</button>
+      </form>
+      <div class="card form">
+        <p class="muted" id="mode-note"></p>
+        <button class="secondary" id="demo-btn" type="button">Use demo data</button>
+        <button class="secondary" id="export-btn" type="button">Export this month (CSV)</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit sheet -->
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
+    <form method="dialog" id="edit-form" class="form">
+      <h2 id="edit-title">Transaction</h2>
+      <p id="edit-summary" class="edit-summary"></p>
+      <label class="field"><span>Category</span><select name="category" id="edit-category"></select></label>
+      <label class="check"><input type="checkbox" name="remember" checked>
+        <span>Always use this category for <b id="edit-keyword"></b></span></label>
+      <label class="field"><span>Note</span><input name="note" autocomplete="off"></label>
+      <div class="row">
+        <button class="danger" value="delete" type="submit">Delete</button>
+        <button class="secondary" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="primary" value="save" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <nav class="tabbar" aria-label="Main">
+    <button data-go="overview" class="active"><span class="ti">&#9673;</span>Overview</button>
+    <button data-go="transactions"><span class="ti">&#9776;</span>Activity</button>
+    <button data-go="add"><span class="ti">&#43;</span>Add</button>
+    <button data-go="settings"><span class="ti">&#9881;</span>Settings</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
