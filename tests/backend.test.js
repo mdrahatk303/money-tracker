@@ -85,16 +85,23 @@ assert.strictEqual(r.transaction.category, 'Salary');
 mails = [{ getMessages: () => [{
   getId: () => 'm1', getSubject: () => 'Transaction alert',
   getPlainBody: () => 'Dear customer, Rs. 450.00 has been debited from account **1234 to swiggy@icici on 05-12-26.',
-  getDate: () => new Date(),
+  getDate: () => new Date(), getFrom: () => 'HDFC Bank InstaAlerts <alerts@hdfcbank.bank.in>', getBody: () => '',
 }, {
   getId: () => 'm2', getSubject: () => 'You spent on your card',
   getPlainBody: () => 'You have spent Rs 649 on your Credit Card ending 4321 at NETFLIX.COM.',
-  getDate: () => new Date(),
+  getDate: () => new Date(), getFrom: () => 'alerts@hdfcbank.bank.in', getBody: () => '',
+}, {
+  getId: () => 'm3', getSubject: () => 'Update on refund processed for your order',
+  getPlainBody: () => 'Default email text body',
+  getBody: () => '<html><style>p{}</style><p>Dear Customer, the refund of &#8377; 239.76 for your order: 403-0000000-0000000, paid via UPI has been successfully credited.</p></html>',
+  getDate: () => new Date(), getFrom: () => '"Amazon Pay India" <no-reply@amazonpay.in>',
 }] }];
 ctx.scanGmail();
 ctx.scanGmail(); // second run must not re-import
 let list = get({ token, action: 'list' });
-assert.strictEqual(list.transactions.length, 3, JSON.stringify(list.transactions, null, 1));
+assert.strictEqual(list.transactions.length, 4, JSON.stringify(list.transactions, null, 1));
+const refund = list.transactions.find((t) => t.amount === 239.76);
+assert.ok(refund && refund.type === 'credit' && refund.merchant === 'Amazon Pay India' && refund.category === 'Refunds', JSON.stringify(refund));
 const netflix = list.transactions.find((t) => /NETFLIX/.test(t.merchant));
 assert.strictEqual(netflix.category, 'Subscriptions');
 
@@ -112,6 +119,6 @@ assert.strictEqual(r.transaction.category, 'Food & Dining', 'learned rule applie
 // Delete
 post({ token, action: 'delete', id: r.transaction.id });
 list = get({ token, action: 'list' });
-assert.strictEqual(list.transactions.length, 4);
+assert.strictEqual(list.transactions.length, 5);
 
 console.log('backend: all checks passed');

@@ -32,6 +32,17 @@ const cases = [
     { type: 'debit', amount: 85.5, currency: 'AED', merchant: 'CARREFOUR DXB' }],
   ['Your salary of INR 60,000 has been credited to a/c xx2211.',
     { type: 'credit', amount: 60000 }],
+  // HDFC Bank email formats (made-up names, numbers and amounts)
+  ['You have done a UPI txn. Check details!\n| [](https://trkt.example/x) |\n| Dear *Customer*, Greetings from *HDFC Bank!* We\'re sharing this alert to help you quickly check a recent *UPI transaction* made using your *RuPay Credit Card.* *Transaction Details: Rs.459.00* has been *debited* from your *RuPay Credit Card (ending 1111)* Paid to ******mato@hdfcbank* Date: *05-12-26 UPI Transaction Reference Number: 600000000001 Important Note:* If *you did not make this transaction,* please act *immediately.* *3. Block Your Credit Card for Safety Via NetBanking* |',
+    { type: 'debit', amount: 459, account: '1111', merchant: 'mato@hdfcbank' }],
+  ['Rs.2101.00 debited via Debit Card **2222\nDear Customer, Greetings from HDFC Bank! Rs.2101.00 is debited from your HDFC Bank Debit Card ending 2222 at WESTSIDE on 19 Sep, 2026 at 17:28:45. If you did not authorize this transaction, please report it immediately. Or SMS "BLOCK DEBIT CARD 2222" to 7308080808',
+    { type: 'debit', amount: 2101, account: '2222', merchant: 'WESTSIDE' }],
+  ['View: Account update for your HDFC Bank A/c\nDear Card Member, We note that a transaction for Rs 5400.00, on your HDFC Bank Debit Card ending 2222 at CITY HOSPITAL on 26-11-2026 22:05:17 is reversed. Contact Bank if refund is not received within 7 working days.',
+    { type: 'credit', amount: 5400, merchant: 'CITY HOSPITAL' }],
+  ['View: Account update for your HDFC Bank A/c\nDear Customer, Greetings from HDFC Bank! INR 1,50,000.00 has been debited from your account ending xxxxxxxxxx3333 on 31-10-26 and credited to the account ending xxxxxxxxxx4444 via IMPS. IMPS Reference No: F00000000000 Available Balance: INR 2,27,371.71',
+    { type: 'debit', amount: 150000, account: '3333', merchant: 'A/c 4444', balance: 227371.71 }],
+  ['View: Account update for your HDFC Bank A/c\nDear Customer, Greetings from HDFC Bank! We\'re writing to inform you that Rs.1490.00 has been successfully credited to your HDFC Bank account ending in 3333. Transaction Details: a. Date: 09-09-26 b. Sender: RAVI KUMAR (VPA: 9000000000@ybl) c. UPI Reference No.: 500000000000',
+    { type: 'credit', amount: 1490, account: '3333', merchant: 'RAVI KUMAR' }],
   // Not transactions
   ['123456 is your OTP for transaction of Rs 2,000 at AMAZON. Do not share.', null],
   ['Your credit card payment of Rs 4,500 is due on 10-Dec. Minimum due Rs 450.', null],

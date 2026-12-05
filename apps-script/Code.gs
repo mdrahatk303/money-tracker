@@ -18,9 +18,9 @@ var DUPLICATE_WINDOW_MIN = 30;
 
 var DEFAULT_CONFIG = [
   ['DEFAULT_CURRENCY', 'INR', 'Used when a message has no currency symbol'],
-  ['GMAIL_QUERY', '(debited OR credited OR spent OR withdrawn OR "transaction alert" OR ' +
-    '"payment received" OR salary) -category:promotions -category:social',
-    'Gmail search for bank alerts. Narrow it with from:alerts@yourbank.com'],
+  ['GMAIL_QUERY', 'from:(alerts@hdfcbank.bank.in OR no-reply@amazonpay.in OR ' +
+    'payments-messages@amazon.in) (debited OR credited OR reversed OR refund)',
+    'Gmail search for bank alerts. Add other banks with OR inside from:( )'],
   ['GMAIL_ENABLED', 'TRUE', 'Set to FALSE to pause Gmail import']
 ];
 
@@ -243,7 +243,26 @@ function appendTx_(tx, raw, sourceId) {
   return rowToTx_(row);
 }
 
-function ingest_(text, source, date, sourceId) {
+/** Subject + body. Some senders (Amazon) put only a placeholder in the plain-text part. */
+function messageText_(msg) {
+  var body = msg.getPlainBody() || '';
+  if (body.replace(/\s+/g, ' ').trim().length < 80) {
+    var html = String(msg.getBody() || '').replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+      .replace(/&#8377;|&#x20b9;/gi, '\u20B9');
+    if (html.trim().length > body.trim().length) body = html;
+  }
+  return msg.getSubject() + '\n' + body;
+}
+
+/** "Amazon Pay India <no-reply@amazonpay.in>" -> "Amazon Pay India", but not for banks. */
+function senderName_(msg) {
+  var from = String(msg.getFrom() || '');
+  var name = from.replace(/<.*>/, '').replace(/"/g, '').trim();
+  return /bank|alert/i.test(from) ? '' : name;
+}
+
+function ingest_(text, source, date, sourceId, fallbackMerchant) {
   var parsed = parseTransaction(text);
   if (!parsed) return { ok: true, skipped: 'not a transaction' };
   var lock = LockService.getScriptLock();
@@ -252,10 +271,10 @@ function ingest_(text, source, date, sourceId) {
     var tx = {
       date: date ? new Date(date).toISOString() : new Date().toISOString(),
       type: parsed.type, amount: parsed.amount, currency: parsed.currency,
-      merchant: parsed.merchant, account: parsed.account, source: source
+      merchant: parsed.merchant || fallbackMerchant || '', account: parsed.account, source: source
     };
     if (isDuplicate_(allRows_(), tx, sourceId)) return { ok: true, skipped: 'duplicate' };
-    tx.category = categorize_(parsed.merchant + ' ' + text, parsed.type);
+    tx.category = categorize_(tx.merchant + ' ' + text, parsed.type);
     return { ok: true, transaction: appendTx_(tx, text, sourceId) };
   } finally {
     lock.releaseLock();
@@ -327,8 +346,7 @@ function scanGmail() {
       if (seenSet[id]) return;
       seenSet[id] = true;
       seen.push(id);
-      var text = msg.getSubject() + '\n' + msg.getPlainBody();
-      ingest_(text, 'gmail', msg.getDate().toISOString(), 'gmail:' + id);
+      ingest_(messageText_(msg), 'gmail', msg.getDate().toISOString(), 'gmail:' + id, senderName_(msg));
     });
   });
   props.setProperty('GMAIL_SEEN', JSON.stringify(seen.slice(-800)));
@@ -341,8 +359,8 @@ function importOldEmails() {
   var n = 0;
   threads.forEach(function (thread) {
     thread.getMessages().forEach(function (msg) {
-      var r = ingest_(msg.getSubject() + '\n' + msg.getPlainBody(), 'gmail',
-        msg.getDate().toISOString(), 'gmail:' + msg.getId());
+      var r = ingest_(messageText_(msg), 'gmail', msg.getDate().toISOString(),
+        'gmail:' + msg.getId(), senderName_(msg));
       if (r.transaction) n++;
     });
   });

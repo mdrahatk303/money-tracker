@@ -104,9 +104,11 @@ function cleanMerchant_(s) {
   return s.length > 40 ? s.slice(0, 40).trim() : s;
 }
 
-function findMerchant_(text, type) {
+function findMerchant_(text, type, fromIndex) {
+  // Only look after the amount: text before it is greetings and boilerplate.
+  text = text.slice(fromIndex || 0);
   var preps = type === 'credit'
-    ? ['from', 'by', 'info', 'at', 'to']
+    ? ['sender', 'from', 'by', 'info', 'at', 'to']
     : ['at', 'to', 'towards', 'info', 'on', 'for'];
   var candidates = [];
   preps.forEach(function (p, rank) {
@@ -125,6 +127,9 @@ function findMerchant_(text, type) {
   // UPI style references like "UPI/P2M/123456/SWIGGY"
   var upi = /UPI\/(?:P2[AM]\/)?\d*\/?([A-Za-z][A-Za-z0-9 .&'-]{1,30})/i.exec(text);
   if (upi) candidates.push({ name: cleanMerchant_(upi[1]), rank: 0.5, index: upi.index });
+  // "... credited to the account ending xxxx4444" (transfer to another account)
+  var acct = /credited to (?:the )?(?:beneficiary )?(?:a\/c|account)(?: no\.?)?(?: ending)?(?: in)?\s*[xX*]*(\d{3,6})\b/i.exec(text);
+  if (acct && type === 'debit') candidates.push({ name: 'A/c ' + acct[1], rank: -1, index: acct.index });
   if (!candidates.length) return '';
   candidates.sort(function (a, b) { return a.rank - b.rank || a.index - b.index; });
   return candidates[0].name;
@@ -139,7 +144,12 @@ function findAccount_(text) {
 
 /** Cuts a long email down to the part that describes the transaction. */
 function focusWindow_(text) {
-  var flat = String(text).replace(/\s+/g, ' ').trim();
+  var flat = String(text)
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')   // markdown links
+    .replace(/https?:\/\/\S+/g, ' ')            // bare URLs
+    .replace(/\*+/g, '')                        // bold markers and masking stars
+    .replace(/\|/g, ' ')                        // table borders
+    .replace(/\s+/g, ' ').trim();
   if (flat.length <= 500) return flat;
   var d = wordIndex_(flat, DEBIT_WORDS_);
   var c = wordIndex_(flat, CREDIT_WORDS_);
@@ -179,7 +189,7 @@ function parseTransaction(text) {
     type: type,
     amount: main.value,
     currency: main.currency,
-    merchant: findMerchant_(t, type),
+    merchant: findMerchant_(t, type, main.index),
     account: findAccount_(t),
     balance: bal ? bal.value : null
   };
