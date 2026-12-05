@@ -53,12 +53,11 @@ In the **Config** tab, add your bank's sender to `GMAIL_QUERY`, for example:
 
 ## Step 2: Install the app on your iPhone
 
-The `web/` folder has to be hosted at an HTTPS address. GitHub Pages is free:
-1. Push this repository to GitHub.
-2. **Settings → Pages → Build and deployment → Deploy from a branch**, choose `main` and the `/web`
-   folder (or copy `web/` into a `docs/` folder and choose `/docs`).
-3. On your iPhone, open the Pages URL in **Safari** → **Share** → **Add to Home Screen**.
-4. Open **Money** from the Home Screen → **Settings**: paste the Web app URL and token → **Save & test connection**.
+The `web/` folder is published to GitHub Pages by `.github/workflows/pages.yml` on every push
+to `main` (repo **Settings → Pages → Source: GitHub Actions**). The address is
+`https://<your-username>.github.io/<repo-name>/`.
+1. On your iPhone, open the Pages URL in **Safari** → **Share** → **Add to Home Screen**.
+2. Open **Money** from the Home Screen → **Settings**: paste the Web app URL and token → **Save & test connection**.
 
 Use **Settings → Use demo data** to try the app before connecting anything.
 
