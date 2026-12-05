@@ -12,7 +12,7 @@ Gmail bank alerts (every 10 min)┘
 
 | Folder | What it is |
 |---|---|
-| `apps-script/` | Backend: `Code.gs` (API, Gmail import, categories) and `Parser.gs` (reads bank messages) |
+| `apps-script/` | Backend: `Code.gs` (API, Gmail import, categories, and the parser that reads bank messages) |
 | `web/` | The iPhone app (a Home Screen web app that works offline) |
 | `tests/` | `node tests/parser.test.js` and `node tests/backend.test.js` |
 
@@ -22,14 +22,14 @@ Gmail bank alerts (every 10 min)┘
 
 1. Create a new Google Sheet (sheets.new) and name it **Money**.
 2. Open **Extensions → Apps Script**.
-3. Replace the contents of `Code.gs` with the contents of [`apps-script/Code.gs`](apps-script/Code.gs).
-4. Click **+ → Script**, name it `Parser`, and paste in [`apps-script/Parser.gs`](apps-script/Parser.gs).
-5. Click **Save**, choose `setup` in the function menu at the top and click **Run**.
+3. Open [the raw `Code.gs`](https://raw.githubusercontent.com/mdrahatk303/money-tracker/main/apps-script/Code.gs),
+   select all and copy it. In Apps Script, select everything in `Code.gs`, delete it and paste.
+4. Click **Save**, choose `setup` in the function menu at the top and click **Run**.
    - Google asks for permissions (Sheets, Gmail read access, triggers). The warning
      "Google hasn't verified this app" appears because the script is your own: click
      **Advanced → Go to Money (unsafe)**. Only you run it, and data stays in your account.
-6. The **Execution log** at the bottom shows your **secret token**. Copy it somewhere safe.
-7. Click **Deploy → New deployment → ⚙ → Web app**:
+5. The **Execution log** at the bottom shows your **secret token**. Copy it somewhere safe.
+6. Click **Deploy → New deployment → ⚙ → Web app**:
    - Execute as: **Me**
    - Who has access: **Anyone** (needed so the Shortcut and the app can reach it; the token protects it)
    - Click **Deploy** and copy the **Web app URL** (ends in `/exec`).

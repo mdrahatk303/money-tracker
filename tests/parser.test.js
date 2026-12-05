@@ -5,7 +5,7 @@ const vm = require('vm');
 
 const ctx = { module: { exports: {} } };
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname, '../apps-script/Parser.gs'), 'utf8'), ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname, '../apps-script/Code.gs'), 'utf8'), ctx);
 const { parseTransaction } = ctx.module.exports;
 
 const cases = [

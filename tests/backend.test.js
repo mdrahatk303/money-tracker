@@ -1,4 +1,4 @@
-// Runs Code.gs + Parser.gs against an in-memory fake of the Google services.
+// Runs Code.gs against an in-memory fake of the Google services.
 // Run: node tests/backend.test.js
 const fs = require('fs');
 const path = require('path');
@@ -57,7 +57,7 @@ const ctx = {
 };
 let mails = [];
 vm.createContext(ctx);
-for (const f of ['Parser.gs', 'Code.gs']) {
+for (const f of ['Code.gs']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../apps-script', f), 'utf8'), ctx, { filename: f });
 }
 
